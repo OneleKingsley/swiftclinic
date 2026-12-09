@@ -14,7 +14,7 @@ class SpecialtyController extends Controller
     {
         $specialties = Specialty::withCount('doctors')->get();
 
-        return view('specialties', ['specialties' => $specialties,]);
+        return view('specialties.specialties', ['specialties' => $specialties,]);
     }
 
     /**
