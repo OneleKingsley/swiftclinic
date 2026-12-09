@@ -6,8 +6,8 @@
 
 body {
     font-family: Arial, Helvetica, sans-serif;
-    background-color: #F8FAFC;
-    color: #1E293B;
+    background-color: #f6f9fc;
+    color: #2c3540;
     line-height: 1.6;
 }
 
@@ -28,8 +28,8 @@ a {
 
 /* ---------- Navigation Bar ---------- */
 .navbar {
-    background-color: #FFFFFF;
-    border-bottom: 1px solid #E2E8F0;
+    background-color: #ffffff;
+    border-bottom: 1px solid #dce7f0;
     padding: 15px 0;
 }
 
@@ -52,14 +52,14 @@ a {
 .nav-links a {
     font-size: 15px;
     font-weight: bold;
-    color: #475569;
+    color: #2c3540;
     padding-bottom: 4px;
 }
 
 .nav-links a:hover,
 .nav-links a.active {
-    color: #0D9488;
-    border-bottom: 2px solid #0D9488;
+    color: #2c3540;
+    border-bottom: 3px solid #ffd21f;
 }
 
 /* ---------- Buttons ---------- */
@@ -79,25 +79,28 @@ a {
 }
 
 .btn-primary {
-    background-color: #0D9488;
-    color: #FFFFFF;
-    border: 1px solid #0D9488;
+    background-color: #2c3540;
+    color: #ffffff;
+    border: 1px solid #2c3540;
 }
 
 .btn-primary:hover {
-    background-color: #0F766E;
+    background-color: #1e252d;
+    border-color: #1e252d;
 }
 
 .btn-outline {
     background-color: transparent;
-    color: #0F172A;
-    border: 1px solid #CBD5E1;
+    color: #2c3540;
+    border: 1px solid #b9cada;
 }
 
 .btn-outline:hover {
-    border-color: #0D9488;
-    color: #0D9488;
+    background-color: #dce7f0;
+    border-color: #2c3540;
+    color: #2c3540;
 }
+
 .doctor-action-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -131,8 +134,8 @@ a {
 
 /* ---------- Hero Section (Home Page) ---------- */
 .hero {
-    background-color: #0F172A;
-    color: #FFFFFF;
+    background-color: #2c3540;
+    color: #ffffff;
     padding: 70px 0;
 }
 
@@ -142,8 +145,8 @@ a {
 
 .hero-badge {
     display: inline-block;
-    background-color: #1E293B;
-    color: #5EEAD4;
+    background-color: #ffd21f;
+    color: #2c3540;
     font-size: 13px;
     font-weight: bold;
     padding: 5px 12px;
@@ -159,7 +162,7 @@ a {
 
 .hero p {
     font-size: 17px;
-    color: #CBD5E1;
+    color: #dce7f0;
     margin-bottom: 26px;
 }
 
@@ -169,30 +172,32 @@ a {
 }
 
 .hero .btn-outline {
-    color: #FFFFFF;
-    border-color: #64748B;
+    color: #ffffff;
+    border-color: #dce7f0;
 }
 
 .hero .btn-outline:hover {
-    color: #5EEAD4;
-    border-color: #5EEAD4;
+    background-color: #dce7f0;
+    color: #2c3540;
+    border-color: #dce7f0;
 }
 
 /* ---------- Page Header & Sections ---------- */
 .page-header {
-    background-color: #FFFFFF;
-    border-bottom: 1px solid #E2E8F0;
+    background-color: #dce7f0;
+    border-bottom: 1px solid #c6d6e4;
     padding: 40px 0;
 }
 
 .page-header h1 {
     font-size: 30px;
-    color: #0F172A;
+    color: #2c3540;
     margin-bottom: 8px;
 }
 
 .page-header p {
-    color: #64748B;
+    color: #2c3540;
+    opacity: 0.85;
     max-width: 620px;
 }
 
@@ -209,7 +214,7 @@ a {
 
 .section-header h2 {
     font-size: 24px;
-    color: #0F172A;
+    color: #2c3540;
 }
 
 /* ---------- Card Grids ---------- */
@@ -226,11 +231,11 @@ a {
 }
 
 .card {
-    background-color: #FFFFFF;
-    border: 1px solid #E2E8F0;
+    background-color: #ffffff;
+    border: 1px solid #dce7f0;
     border-radius: 10px;
     padding: 24px;
-    box-shadow: 0 2px 8px #E2E8F0;
+    box-shadow: 0 2px 8px rgba(44, 53, 64, 0.06);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -238,20 +243,20 @@ a {
 
 .card h3 {
     font-size: 19px;
-    color: #0F172A;
+    color: #2c3540;
     margin-bottom: 8px;
 }
 
 .card p {
     font-size: 15px;
-    color: #64748B;
+    color: #495665;
     margin-bottom: 16px;
 }
 
 .badge {
     display: inline-block;
-    background-color: #CCFBF1;
-    color: #0F766E;
+    background-color: #dce7f0;
+    color: #2c3540;
     font-size: 12px;
     font-weight: bold;
     padding: 4px 10px;
@@ -263,8 +268,8 @@ a {
     width: 50px;
     height: 50px;
     border-radius: 50%;
-    background-color: #0F172A;
-    color: #FFFFFF;
+    background-color: #2c3540;
+    color: #ffd21f;
     font-weight: bold;
     font-size: 16px;
     display: flex;
@@ -277,7 +282,7 @@ a {
     list-style: none;
     margin-bottom: 18px;
     font-size: 14px;
-    color: #475569;
+    color: #495665;
 }
 
 .meta-list li {
@@ -285,21 +290,21 @@ a {
 }
 
 .meta-list strong {
-    color: #0F172A;
+    color: #2c3540;
 }
 
 /* ---------- Empty State Box ---------- */
 .empty-state {
-    background-color: #FFFFFF;
-    border: 2px dashed #CBD5E1;
+    background-color: #ffffff;
+    border: 2px dashed #b9cada;
     border-radius: 10px;
     padding: 40px 20px;
     text-align: center;
-    color: #64748B;
+    color: #495665;
 }
 
 .empty-state h3 {
-    color: #0F172A;
+    color: #2c3540;
     margin-bottom: 8px;
 }
 
@@ -318,31 +323,35 @@ a {
     display: block;
     font-weight: bold;
     font-size: 14px;
-    color: #0F172A;
+    color: #2c3540;
     margin-bottom: 6px;
 }
 
 .form-control {
     width: 100%;
     padding: 10px 12px;
-    border: 1px solid #CBD5E1;
+    border: 1px solid #b9cada;
     border-radius: 6px;
     font-size: 15px;
     font-family: Arial, Helvetica, sans-serif;
+    color: #2c3540;
+    background-color: #ffffff;
 }
 
 .form-control:focus {
     outline: none;
-    border-color: #0D9488;
+    border-color: #2c3540;
+    box-shadow: 0 0 0 3px rgba(255, 210, 31, 0.45);
 }
+
 .form-card {
     max-width: 600px;
     margin: 0 auto;
     padding: 32px;
     background: #ffffff;
-    border: 1px solid #e5e7eb;
+    border: 1px solid #dce7f0;
     border-radius: 12px;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 6px 20px rgba(44, 53, 64, 0.06);
 }
 
 .doctor-form .form-group {
@@ -355,26 +364,28 @@ a {
 .doctor-form label {
     font-weight: 600;
     font-size: 0.92rem;
-    color: #1f2937;
+    color: #2c3540;
 }
 
 .doctor-form input[type="text"],
 .doctor-form input[type="email"],
+.doctor-form input[type="number"],
 .doctor-form select {
     width: 100%;
     padding: 10px 12px;
     font-size: 0.95rem;
-    border: 1px solid #cbd5e1;
+    border: 1px solid #b9cada;
     border-radius: 8px;
-    background-color: #fff;
+    background-color: #ffffff;
+    color: #2c3540;
     box-sizing: border-box;
 }
 
 .doctor-form input:focus,
 .doctor-form select:focus {
     outline: none;
-    border-color: #0f766e;
-    box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+    border-color: #2c3540;
+    box-shadow: 0 0 0 3px rgba(255, 210, 31, 0.45);
 }
 
 .doctor-form .form-actions {
@@ -386,8 +397,8 @@ a {
 
 /* ---------- Footer ---------- */
 .footer {
-    background-color: #0F172A;
-    color: #CBD5E1;
+    background-color: #2c3540;
+    color: #dce7f0;
     padding: 36px 0 24px;
     margin-top: 40px;
 }
@@ -401,7 +412,7 @@ a {
 }
 
 .footer-brand {
-    color: #FFFFFF;
+    color: #ffffff;
     font-size: 18px;
     display: block;
     margin-bottom: 4px;
@@ -409,7 +420,8 @@ a {
 
 .footer-text {
     font-size: 14px;
-    color: #94A3B8;
+    color: #dce7f0;
+    opacity: 0.85;
 }
 
 .footer-links {
@@ -419,16 +431,17 @@ a {
 }
 
 .footer-links a:hover {
-    color: #5EEAD4;
+    color: #ffd21f;
 }
 
 .footer-copy {
     width: 100%;
-    border-top: 1px solid #1E293B;
+    border-top: 1px solid rgba(220, 231, 240, 0.2);
     padding-top: 16px;
     margin-top: 10px;
     font-size: 13px;
-    color: #64748B;
+    color: #dce7f0;
+    opacity: 0.75;
 }
 
 /* ---------- Responsive Mobile Rules ---------- */
