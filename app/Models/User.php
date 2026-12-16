@@ -36,7 +36,7 @@ class User extends Authenticatable
     public function getPassportPhotoUrlAttribute(): string
     {
         if (! empty($this->passport_photo) && Storage::disk('public')->exists($this->passport_photo)) {
-            return Storage::disk('public')->url($this->passport_photo);
+            return asset('storage/' . ltrim($this->passport_photo, '/'));
         }
 
         $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">'
