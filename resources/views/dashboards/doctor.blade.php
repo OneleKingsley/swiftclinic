@@ -1,105 +1,147 @@
 <x-app-layout>
-    <x-slot name="header">
-        <div class="flex items-center justify-between">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-                {{ __('Doctor Dashboard') }}
-            </h2>
-            <a href="{{ route('profile.edit') }}" class="text-sm text-indigo-600 hover:text-indigo-900 underline">
-                {{ __('Account Settings') }}
+    <div class="w-full max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8 space-y-6">
+        <div class="w-full flex flex-wrap items-center justify-between gap-4">
+            <h1 class="text-xl font-semibold text-slate-900">Doctor Dashboard</h1>
+            <a href="{{ route('profile.edit') }}" class="text-sm font-medium text-teal-700 hover:underline">
+                Account Settings
             </a>
         </div>
-    </x-slot>
 
-    <div class="py-8">
-        <div class="max-w-4xl mx-auto sm:px-6 lg:px-8 space-y-6">
-            @if (session('status'))
-                <div class="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-md text-sm">
-                    {{ session('status') }}
+        @if (session('success'))
+            <div class="w-full rounded-lg bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-800">
+                {{ session('success') }}
+            </div>
+        @endif
+
+        @if ($errors->any())
+            <div class="w-full rounded-lg bg-rose-50 border border-rose-200 px-4 py-3 text-sm text-rose-800">
+                <ul class="list-disc list-inside space-y-1">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        <div class="w-full bg-white border border-slate-200 rounded-xl p-6 shadow-xs flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+                <img
+                    src="{{ auth()->user()?->passport_photo_url }}"
+                    alt="{{ $doctor->name ?? auth()->user()->name ?? 'Doctor' }} headshot"
+                    class="h-14 w-14 rounded-full object-cover border border-slate-200 bg-slate-100 shrink-0"
+                >
+                <div>
+                    <h2 class="text-base font-semibold text-slate-900">
+                        Welcome, {{ $doctor->name ?? auth()->user()->name ?? 'Doctor' }}
+                    </h2>
+                    <p class="mt-1 text-sm text-slate-500">
+                        Your account approval status determines visibility and clinical access.
+                    </p>
                 </div>
-            @endif
+            </div>
+            <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-medium bg-slate-100 text-slate-800 capitalize">
+                Status: {{ $doctor->approval_status ?? $doctor->status ?? 'Pending' }}
+            </span>
+        </div>
 
-            <!-- Approval Status Banner -->
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6">
-                <div class="flex flex-wrap items-center justify-between gap-4">
+        <x-passport-headshot-card :user="auth()->user()" title="Doctor Passport Headshot" />
+
+        <div class="w-full bg-white border border-slate-200 rounded-xl p-6 shadow-xs">
+            <div class="mb-6">
+                <h2 class="text-base font-semibold text-slate-900">Doctor Profile Details</h2>
+                <p class="mt-1 text-sm text-slate-500">
+                    Keep your specialty, licensing, and consultation information up to date.
+                </p>
+            </div>
+
+            <form
+                method="POST"
+                action="{{ \Illuminate\Support\Facades\Route::has('doctor.profile.update') ? route('doctor.profile.update') : (\Illuminate\Support\Facades\Route::has('doctors.update') && !empty($doctor?->id) ? route('doctors.update', $doctor->id) : '#') }}"
+                class="space-y-5"
+            >
+                @csrf
+                @if (\Illuminate\Support\Facades\Route::has('doctors.update') && !empty($doctor?->id) && ! \Illuminate\Support\Facades\Route::has('doctor.profile.update'))
+                    @method('PUT')
+                @endif
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <div>
-                        <h3 class="text-lg font-medium text-gray-900">
-                            {{ __('Welcome, :name', ['name' => $user->name]) }}
-                        </h3>
-                        <p class="mt-1 text-sm text-gray-500">
-                            {{ __('Your account approval status determines visibility and clinical access.') }}
-                        </p>
+                        <label for="specialty" class="block text-sm font-medium text-slate-700">
+                            Specialty
+                        </label>
+                        <input
+                            id="specialty"
+                            name="specialty"
+                            type="text"
+                            value="{{ old('specialty', is_object($doctor->specialty ?? null) ? ($doctor->specialty->name ?? '') : ($doctor->specialty ?? '')) }}"
+                            class="mt-1.5 block w-full rounded-lg border-slate-300 shadow-xs focus:border-teal-600 focus:ring-teal-600 text-sm"
+                        >
                     </div>
 
-                    @php
-                        $status = $doctorProfile->approval_status ?? 'pending';
-                        $badgeClasses = match ($status) {
-                            'approved' => 'bg-green-100 text-green-800',
-                            'rejected' => 'bg-red-100 text-red-800',
-                            default => 'bg-amber-100 text-amber-800',
-                        };
-                    @endphp
+                    <div>
+                        <label for="license_number" class="block text-sm font-medium text-slate-700">
+                            License Number
+                        </label>
+                        <input
+                            id="license_number"
+                            name="license_number"
+                            type="text"
+                            value="{{ old('license_number', $doctor->licence_number ?? $doctor->license_number ?? '') }}"
+                            class="mt-1.5 block w-full rounded-lg border-slate-300 shadow-xs focus:border-teal-600 focus:ring-teal-600 text-sm"
+                        >
+                    </div>
 
-                    <span class="px-3 py-1.5 text-xs font-semibold rounded-full {{ $badgeClasses }}">
-                        {{ __('Status: :status', ['status' => ucfirst($status)]) }}
+                    <div>
+                        <label for="consultation_fee" class="block text-sm font-medium text-slate-700">
+                            Consultation Fee
+                        </label>
+                        <input
+                            id="consultation_fee"
+                            name="consultation_fee"
+                            type="text"
+                            value="{{ old('consultation_fee', $doctor->consultation_fee ?? '') }}"
+                            class="mt-1.5 block w-full rounded-lg border-slate-300 shadow-xs focus:border-teal-600 focus:ring-teal-600 text-sm"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="phone_number" class="block text-sm font-medium text-slate-700">
+                            Phone Number
+                        </label>
+                        <input
+                            id="phone_number"
+                            name="phone_number"
+                            type="text"
+                            value="{{ old('phone_number', $doctor->phone_number ?? $doctor->phone ?? '') }}"
+                            class="mt-1.5 block w-full rounded-lg border-slate-300 shadow-xs focus:border-teal-600 focus:ring-teal-600 text-sm"
+                        >
+                    </div>
+                </div>
+
+                <div>
+                    <label for="biography" class="block text-sm font-medium text-slate-700">
+                        Biography
+                    </label>
+                    <textarea
+                        id="biography"
+                        name="biography"
+                        rows="5"
+                        class="mt-1.5 block w-full rounded-lg border-slate-300 shadow-xs focus:border-teal-600 focus:ring-teal-600 text-sm"
+                    >{{ old('biography', $doctor->biography ?? $doctor->bio ?? '') }}</textarea>
+                </div>
+
+                <div class="pt-2 flex flex-wrap items-center justify-between gap-4">
+                    <span class="text-xs text-slate-500">
+                        Changes are saved directly to your doctor profile.
                     </span>
+                    <button
+                        type="submit"
+                        class="inline-flex items-center justify-center rounded-lg bg-slate-900 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:ring-offset-2"
+                    >
+                        Save Doctor Profile
+                    </button>
                 </div>
-            </div>
-
-            <!-- Doctor Profile Form -->
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6">
-                <h3 class="text-lg font-medium text-gray-900">{{ __('Doctor Profile Details') }}</h3>
-                <p class="mt-1 text-sm text-gray-500">{{ __('Keep your specialty, licensing, and consultation information up to date.') }}</p>
-
-                <form method="POST" action="{{ route('doctor.profile.update') }}" class="mt-6 space-y-4">
-                    @csrf
-                    @method('PATCH')
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <x-input-label for="specialty" :value="__('Specialty')" />
-                            <x-text-input id="specialty" name="specialty" type="text" class="mt-1 block w-full"
-                                :value="old('specialty', $doctorProfile->specialty)" />
-                            <x-input-error :messages="$errors->get('specialty')" class="mt-2" />
-                        </div>
-
-                        <div>
-                            <x-input-label for="license_number" :value="__('License Number')" />
-                            <x-text-input id="license_number" name="license_number" type="text" class="mt-1 block w-full"
-                                :value="old('license_number', $doctorProfile->license_number)" />
-                            <x-input-error :messages="$errors->get('license_number')" class="mt-2" />
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <x-input-label for="consultation_fee" :value="__('Consultation Fee')" />
-                            <x-text-input id="consultation_fee" name="consultation_fee" type="number" step="0.01" min="0" class="mt-1 block w-full"
-                                :value="old('consultation_fee', $doctorProfile->consultation_fee)" />
-                            <x-input-error :messages="$errors->get('consultation_fee')" class="mt-2" />
-                        </div>
-
-                        <div>
-                            <x-input-label for="phone" :value="__('Phone Number')" />
-                            <x-text-input id="phone" name="phone" type="text" class="mt-1 block w-full"
-                                :value="old('phone', $doctorProfile->phone)" />
-                            <x-input-error :messages="$errors->get('phone')" class="mt-2" />
-                        </div>
-                    </div>
-
-                    <div>
-                        <x-input-label for="bio" :value="__('Biography')" />
-                        <textarea id="bio" name="bio" rows="4"
-                            class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">{{ old('bio', $doctorProfile->bio) }}</textarea>
-                        <x-input-error :messages="$errors->get('bio')" class="mt-2" />
-                    </div>
-
-                    <div class="flex justify-end">
-                        <x-primary-button>
-                            {{ __('Save Doctor Profile') }}
-                        </x-primary-button>
-                    </div>
-                </form>
-            </div>
+            </form>
         </div>
     </div>
 </x-app-layout>
