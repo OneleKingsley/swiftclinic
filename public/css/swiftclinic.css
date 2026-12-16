@@ -153,7 +153,10 @@ a {
 }
 
 .hero-inner {
-    max-width: 740px;
+    width: 100%;
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 0 20px;
 }
 
 .hero-badge {
@@ -179,6 +182,7 @@ a {
     font-size: 1.05rem;
     color: var(--slate-600);
     margin: 0 0 24px;
+    max-width: 740px;
 }
 
 .hero-actions {
