@@ -6,6 +6,7 @@ use App\Http\Controllers\PatientDashboardController;
 use App\Http\Controllers\ProfileController;
 use App\Models\Doctor;
 use App\Models\Specialty;
+use App\Http\Controllers\PassportHeadshotController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
@@ -182,6 +183,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::post('/passport-headshot', [PassportHeadshotController::class, 'update'])
+        ->name('passport.photo.update');
 });
 
 require __DIR__.'/auth.php';
