@@ -18,10 +18,24 @@
         <div class="nav-actions">
             @auth
                 <a href="{{ route('dashboard') }}" class="btn btn-outline btn-sm">Dashboard</a>
+                <a href="{{ url('/doctors') }}" class="btn btn-primary btn-sm">Find a Doctor</a>
             @else
-                <a href="{{ route('login') }}" class="btn btn-outline btn-sm">Log in</a>
+                @if (\Illuminate\Support\Facades\Route::has('login'))
+                    <a href="{{ route('login') }}" class="btn btn-outline btn-sm">Log in</a>
+                @endif
+
+                @if (\Illuminate\Support\Facades\Route::has('register'))
+                    <a href="{{ route('register') }}" class="btn btn-primary btn-sm">Register as Patient</a>
+                @endif
+
+                @if (\Illuminate\Support\Facades\Route::has('doctors.apply'))
+                    <a href="{{ route('doctors.apply') }}" class="btn btn-outline btn-sm">Apply as Specialist</a>
+                @elseif (\Illuminate\Support\Facades\Route::has('doctors.register'))
+                    <a href="{{ route('doctors.register') }}" class="btn btn-outline btn-sm">Apply as Specialist</a>
+                @elseif (\Illuminate\Support\Facades\Route::has('register'))
+                    <a href="{{ route('register', ['role' => 'doctor']) }}" class="btn btn-outline btn-sm">Apply as Specialist</a>
+                @endif
             @endauth
-            <a href="{{ url('/doctors') }}" class="btn btn-primary btn-sm">Find a Doctor</a>
         </div>
     </div>
 </header>
