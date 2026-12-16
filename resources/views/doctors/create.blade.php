@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.swiftclinic')
 
 @section('title', 'Add Doctor')
 

@@ -1,7 +1,11 @@
 <header class="navbar">
     <div class="container navbar-inner">
         <a href="{{ url('/') }}" class="brand">
-            <img src="{{ asset('images/swiftclinic_logo.png') }}" alt="SwiftClinic Logo" class="brand-logo">
+            @if (file_exists(public_path('images/swiftclinic_logo.png')))
+                <img src="{{ asset('images/swiftclinic_logo.png') }}" alt="SwiftClinic Logo" class="brand-logo">
+            @else
+                <span>SwiftClinic</span>
+            @endif
         </a>
 
         <nav class="nav-links">
@@ -11,6 +15,13 @@
             <a href="{{ url('/contact') }}">Contact</a>
         </nav>
 
-        <a href="{{ url('/doctors') }}" class="btn btn-primary btn-sm">Find a Doctor</a>
+        <div class="nav-actions">
+            @auth
+                <a href="{{ route('dashboard') }}" class="btn btn-outline btn-sm">Dashboard</a>
+            @else
+                <a href="{{ route('login') }}" class="btn btn-outline btn-sm">Log in</a>
+            @endauth
+            <a href="{{ url('/doctors') }}" class="btn btn-primary btn-sm">Find a Doctor</a>
+        </div>
     </div>
 </header>

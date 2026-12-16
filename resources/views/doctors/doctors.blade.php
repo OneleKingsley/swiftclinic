@@ -1,93 +1,138 @@
-@extends('layouts.app')
-
-@section('title', 'Doctors')
-
-@section('content')
-    <section class="page-header">
-        <div class="container">
-            <h1>Our Medical Specialists</h1>
-            <p>Browse our experienced physicians, view their specialties, and check their weekly consultation hours.</p>
+<x-app-layout>
+    <div class="w-full max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8 space-y-6">
+        <div class="w-full flex flex-wrap items-center justify-between gap-4">
+            <h1 class="text-xl font-semibold text-slate-900">Doctor Dashboard</h1>
+            <a href="{{ route('profile.edit') }}" class="text-sm font-medium text-teal-700 hover:underline">
+                Account Settings
+            </a>
         </div>
-    </section>
 
-    <section class="section">
-        <div class="container">
-
-            <div class="page-actions">
-                <a href="{{ route('doctors.create') }}" class="btn btn-primary btn-sm">Add Doctor</a>
+        @if (session('success'))
+            <div class="w-full rounded-lg bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-800">
+                {{ session('success') }}
             </div>
-            <br>
+        @endif
 
-            @if (session('success'))
-                <div class="alert alert-success">
-                    {{ session('success') }}
-                </div>
-            @endif
-
-            <br>
-
-            {{-- PUT THE SEARCH + SPECIALTY FILTER FORM HERE --}}
-            <form action="{{ route('doctors.index') }}" method="GET" style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px;">
-                <input
-                    type="text"
-                    name="search"
-                    value="{{ request('search') }}"
-                    placeholder="Search doctor name..."
-                    style="padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px;"
-                >
-
-                <select name="specialty_id" style="padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px;">
-                    <option value="">All Specialties</option>
-                    @foreach ($specialties as $specialty)
-                        <option value="{{ $specialty->id }}" {{ request('specialty_id') == $specialty->id ? 'selected' : '' }}>
-                            {{ $specialty->name }}
-                        </option>
+        @if ($errors->any())
+            <div class="w-full rounded-lg bg-rose-50 border border-rose-200 px-4 py-3 text-sm text-rose-800">
+                <ul class="list-disc list-inside space-y-1">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
                     @endforeach
-                </select>
+                </ul>
+            </div>
+        @endif
 
-                <button type="submit" class="btn btn-primary btn-sm">Search</button>
-                <a href="{{ route('doctors.index') }}" class="btn btn-outline btn-sm">Reset</a>
-            </form>
-
-            @if (count($doctors) > 0)
-                <div class="grid-3">
-                    @foreach ($doctors as $doctor)
-                        <div class="card">
-                            <div>
-                                <div class="doctor-avatar">
-                                    {{ strtoupper($doctor->first_name[0] . $doctor->last_name[0]) }}
-                                </div>
-                                <span class="badge">{{ $doctor->specialty->name }}</span>
-                                <h3>Dr. {{ $doctor->first_name }} {{ $doctor->last_name }}</h3>
-                                <ul class="meta-list">
-                                    <li><strong>Licence Number:</strong> {{ $doctor->licence_number }}</li>
-                                    <li><strong>Availability:</strong> {{ $doctor->availability }}</li>
-                                    <li><strong>Consultation Fee:</strong>
-                                        {{ $doctor->consultation_fee !== null ? '₦' . number_format($doctor->consultation_fee, 2) : 'Not set' }}
-                                    </li>
-                                </ul>
-                            </div>
-
-                            <div class="doctor-action-grid">
-                                <a href="{{ route('doctors.edit', $doctor) }}" class="btn btn-outline btn-sm doc-edit-btn">Edit</a>
-
-                                <form action="{{ route('doctors.destroy', $doctor) }}" method="POST" class="doc-delete-form" onsubmit="return confirm('Are you sure you want to delete this doctor?');">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-danger btn-sm doc-delete-btn">Delete</button>
-                                </form>
-
-                                <a href="{{ route('contact') }}" class="btn btn-primary btn-sm doc-book-btn">Inquire / Book</a>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-            @else
-                <div class="empty-state">
-                    <h3>No Doctors Found</h3>
-                    <p>No doctors matched your current search or specialty filter. Try clearing your filter or check back later.</p>
-                </div>
-            @endif
+        <div class="w-full bg-white border border-slate-200 rounded-xl p-6 shadow-xs flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <h2 class="text-base font-semibold text-slate-900">
+                    Welcome, {{ $doctor->name ?? auth()->user()->name ?? 'Doctor' }}
+                </h2>
+                <p class="mt-1 text-sm text-slate-500">
+                    Your account approval status determines visibility and clinical access.
+                </p>
+            </div>
+            <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-medium bg-slate-100 text-slate-800 capitalize">
+                Status: {{ $doctor->approval_status ?? $doctor->status ?? 'Pending' }}
+            </span>
         </div>
-    </section>
-@endsection
+
+        <div class="w-full bg-white border border-slate-200 rounded-xl p-6 shadow-xs">
+            <div class="mb-6">
+                <h2 class="text-base font-semibold text-slate-900">Doctor Profile Details</h2>
+                <p class="mt-1 text-sm text-slate-500">
+                    Keep your specialty, licensing, and consultation information up to date.
+                </p>
+            </div>
+
+            <form
+                method="POST"
+                action="{{ \Illuminate\Support\Facades\Route::has('doctor.profile.update') ? route('doctor.profile.update') : (\Illuminate\Support\Facades\Route::has('doctors.update') && !empty($doctor?->id) ? route('doctors.update', $doctor->id) : '#') }}"
+                class="space-y-5"
+            >
+                @csrf
+                @if (\Illuminate\Support\Facades\Route::has('doctors.update') && !empty($doctor?->id) && ! \Illuminate\Support\Facades\Route::has('doctor.profile.update'))
+                    @method('PUT')
+                @endif
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label for="specialty" class="block text-sm font-medium text-slate-700">
+                            Specialty
+                        </label>
+                        <input
+                            id="specialty"
+                            name="specialty"
+                            type="text"
+                            value="{{ old('specialty', is_object($doctor->specialty ?? null) ? ($doctor->specialty->name ?? '') : ($doctor->specialty ?? '')) }}"
+                            class="mt-1.5 block w-full rounded-lg border-slate-300 shadow-xs focus:border-teal-600 focus:ring-teal-600 text-sm"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="license_number" class="block text-sm font-medium text-slate-700">
+                            License Number
+                        </label>
+                        <input
+                            id="license_number"
+                            name="license_number"
+                            type="text"
+                            value="{{ old('license_number', $doctor->licence_number ?? $doctor->license_number ?? '') }}"
+                            class="mt-1.5 block w-full rounded-lg border-slate-300 shadow-xs focus:border-teal-600 focus:ring-teal-600 text-sm"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="consultation_fee" class="block text-sm font-medium text-slate-700">
+                            Consultation Fee
+                        </label>
+                        <input
+                            id="consultation_fee"
+                            name="consultation_fee"
+                            type="text"
+                            value="{{ old('consultation_fee', $doctor->consultation_fee ?? '') }}"
+                            class="mt-1.5 block w-full rounded-lg border-slate-300 shadow-xs focus:border-teal-600 focus:ring-teal-600 text-sm"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="phone_number" class="block text-sm font-medium text-slate-700">
+                            Phone Number
+                        </label>
+                        <input
+                            id="phone_number"
+                            name="phone_number"
+                            type="text"
+                            value="{{ old('phone_number', $doctor->phone_number ?? $doctor->phone ?? '') }}"
+                            class="mt-1.5 block w-full rounded-lg border-slate-300 shadow-xs focus:border-teal-600 focus:ring-teal-600 text-sm"
+                        >
+                    </div>
+                </div>
+
+                <div>
+                    <label for="biography" class="block text-sm font-medium text-slate-700">
+                        Biography
+                    </label>
+                    <textarea
+                        id="biography"
+                        name="biography"
+                        rows="5"
+                        class="mt-1.5 block w-full rounded-lg border-slate-300 shadow-xs focus:border-teal-600 focus:ring-teal-600 text-sm"
+                    >{{ old('biography', $doctor->biography ?? $doctor->bio ?? '') }}</textarea>
+                </div>
+
+                <div class="pt-2 flex flex-wrap items-center justify-between gap-4">
+                    <span class="text-xs text-slate-500">
+                        Changes are saved directly to your doctor profile.
+                    </span>
+                    <button
+                        type="submit"
+                        class="inline-flex items-center justify-center rounded-lg bg-slate-900 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:ring-offset-2"
+                    >
+                        Save Doctor Profile
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</x-app-layout>
