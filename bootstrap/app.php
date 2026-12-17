@@ -13,6 +13,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias([
             'role' => \App\Http\Middleware\EnsureUserRole::class,
+            'patient.profile' => \App\Http\Middleware\EnsurePatientProfileComplete::class,
+            'doctor.approved' => \App\Http\Middleware\EnsureDoctorApproved::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

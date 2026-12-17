@@ -20,6 +20,7 @@ class DoctorProfile extends Model
         'biography',
         'certificate',
         'approval_status',
+        'consultation_fee',
     ];
 
     public function user(): BelongsTo

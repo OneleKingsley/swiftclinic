@@ -2,10 +2,6 @@
 
 @section('title', 'Doctors')
 
-@php
-    $doctorsList = $doctors ?? \App\Models\Doctor::with(['user', 'specialty'])->get();
-@endphp
-
 @section('content')
     <div class="page-header">
         <div class="container">
@@ -18,14 +14,41 @@
 
     <section class="section">
         <div class="container">
-            @if ($doctorsList->isEmpty())
+            <!-- Search and Filter Form -->
+            <form method="GET" action="{{ route('doctors.index') }}" style="margin-bottom: 24px; display: flex; gap: 12px; flex-wrap: wrap;">
+                <div style="flex: 1; min-width: 200px;">
+                    <input
+                        type="text"
+                        name="search"
+                        class="form-control"
+                        placeholder="Search by name..."
+                        value="{{ request('search') }}"
+                    >
+                </div>
+                <div style="flex: 1; min-width: 200px;">
+                    <select name="specialty_id" class="form-control">
+                        <option value="">All Specialties</option>
+                        @foreach ($specialties as $specialty)
+                            <option value="{{ $specialty->id }}" {{ request('specialty_id') == $specialty->id ? 'selected' : '' }}>
+                                {{ $specialty->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Filter</button>
+                @if (request('search') || request('specialty_id'))
+                    <a href="{{ route('doctors.index') }}" class="btn btn-outline">Clear</a>
+                @endif
+            </form>
+
+            @if ($doctors->isEmpty())
                 <div class="empty-state">
                     <h3>No Doctors Available</h3>
                     <p>No doctors are available to display right now.</p>
                 </div>
             @else
                 <div class="grid-3">
-                    @foreach ($doctorsList as $doctor)
+                    @foreach ($doctors as $doctor)
                         @php
                             $doctorName = $doctor->name
                                 ?? trim(($doctor->first_name ?? '') . ' ' . ($doctor->last_name ?? ''))

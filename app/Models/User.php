@@ -6,6 +6,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\Storage;
 
 class User extends Authenticatable
@@ -46,5 +47,25 @@ class User extends Authenticatable
             . '</svg>';
 
         return 'data:image/svg+xml;utf8,' . rawurlencode($svg);
+    }
+
+    public function doctorProfile(): HasOne
+    {
+        return $this->hasOne(DoctorProfile::class);
+    }
+
+    public function patientProfile(): HasOne
+    {
+        return $this->hasOne(PatientProfile::class);
+    }
+
+    public function doctor(): HasOne
+    {
+        return $this->hasOne(Doctor::class, 'email', 'email');
+    }
+
+    public function patient(): HasOne
+    {
+        return $this->hasOne(Patient::class, 'email', 'email');
     }
 }

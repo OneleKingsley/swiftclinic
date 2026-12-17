@@ -13,14 +13,14 @@ class DoctorController extends Controller
      */
     public function index(Request $request)
     {
-        $doctors = Doctor::query();
+        $doctors = Doctor::query()->with('user');
         $specialties = Specialty::all();
 
         if($request->filled('search')){
             $search = $request->input('search');
             $doctors->where('first_name', 'like', '%' . $search . '%')->orWhere('last_name', 'like', '%' . $search . '%');
         }
-        
+
         if($request->filled('specialty_id')){
             $doctors->where('specialty_id', $request->input('specialty_id'));
         }

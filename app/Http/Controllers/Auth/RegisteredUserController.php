@@ -39,6 +39,8 @@ class RegisteredUserController extends Controller
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'role' => ['required', 'string', Rule::in(['patient', 'doctor'])],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'date_of_birth' => ['required', 'date', 'before:today'],
+            'gender' => ['required', 'string', 'in:male,female,other'],
         ]);
 
         $user = DB::transaction(function () use ($validated) {
@@ -57,6 +59,8 @@ class RegisteredUserController extends Controller
             } else {
                 PatientProfile::create([
                     'user_id' => $user->id,
+                    'date_of_birth' => $validated['date_of_birth'],
+                    'gender' => $validated['gender'],
                 ]);
             }
 

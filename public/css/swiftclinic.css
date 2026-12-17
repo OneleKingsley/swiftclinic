@@ -22,6 +22,9 @@
 
 body {
     margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
     font-family: 'Figtree', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     color: var(--slate-900);
     background-color: var(--slate-50);
@@ -38,6 +41,11 @@ a {
     max-width: 1140px;
     margin: 0 auto;
     padding: 0 20px;
+}
+main {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
 }
 
 /* Navbar */
@@ -210,7 +218,7 @@ a {
 
 /* Sections & Grids */
 .section {
-    padding: 56px 0;
+    padding: 64px 0 88px;
 }
 
 .section-header {
@@ -285,6 +293,80 @@ a {
     border-radius: 999px;
 }
 
+.passport-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 12px 4px 5px;
+    border-radius: 999px;
+    background-color: var(--teal-light);
+    border: 1px solid #99f6e4;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.passport-chip:hover {
+    border-color: var(--teal);
+    background-color: #e6fffb;
+}
+
+.passport-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: var(--teal);
+    color: var(--white);
+    font-size: 0.78rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.passport-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.passport-meta {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+}
+
+.passport-name {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--slate-900);
+}
+
+.passport-role {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--teal-dark);
+}
+
+.icon-gear-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    border: 1px solid var(--teal);
+    background-color: var(--white);
+    color: var(--teal);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.15s ease, transform 0.2s ease;
+}
+
+.icon-gear-btn:hover {
+    background-color: var(--teal-light);
+    transform: rotate(30deg);
+}
+
 .doctor-avatar {
     width: 48px;
     height: 48px;
@@ -344,11 +426,14 @@ a {
 
 /* Forms & Alerts */
 .form-card {
-    max-width: 680px;
+    width: 100%;
+    max-width: 540px;
+    margin: 0 auto;
     background-color: var(--white);
     border: 1px solid var(--slate-200);
     border-radius: 12px;
     padding: 28px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
 .form-group {
@@ -392,7 +477,164 @@ a {
     flex-wrap: wrap;
     margin-top: 20px;
 }
+.form-card form > div {
+    margin-bottom: 18px;
+}
 
+.form-card label {
+    display: block;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--slate-700);
+    margin-bottom: 6px;
+}
+
+.form-card input[type="text"],
+.form-card input[type="email"],
+.form-card input[type="password"],
+.form-card input[type="file"],
+.form-card select,
+.form-card textarea {
+    display: block;
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    background-color: var(--white);
+    color: var(--slate-900);
+}
+
+.form-card input[type="file"] {
+    padding: 8px 10px;
+}
+
+.form-card input:focus,
+.form-card select:focus,
+.form-card textarea:focus {
+    outline: none;
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+}
+
+.profile-photo-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.profile-photo-preview {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background-color: var(--teal);
+    color: var(--white);
+    font-weight: 700;
+    font-size: 1.15rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 2px solid var(--slate-200);
+}
+
+.profile-photo-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.profile-pass-card {
+    background-color: var(--white);
+    border: 1px solid var(--slate-200);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+}
+
+.profile-pass-banner {
+    background: linear-gradient(135deg, var(--teal-light) 0%, #e0f2fe 100%);
+    border-bottom: 1px solid var(--slate-200);
+    padding: 28px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.profile-pass-body {
+    padding: 32px;
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 28px;
+    align-items: start;
+}
+
+.profile-headshot-panel {
+    background-color: var(--slate-50);
+    border: 1px solid var(--slate-200);
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+.profile-headshot-frame {
+    width: 132px;
+    height: 132px;
+    border-radius: 50%;
+    background-color: var(--teal);
+    color: var(--white);
+    font-size: 2.2rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border: 4px solid var(--white);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+}
+
+.profile-headshot-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.profile-details-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+}
+
+.profile-info-box {
+    background-color: var(--slate-50);
+    border: 1px solid var(--slate-200);
+    border-radius: 12px;
+    padding: 20px;
+}
+
+@media (max-width: 768px) {
+    .profile-pass-body {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-pass-banner {
+        padding: 22px;
+    }
+
+    .profile-pass-body {
+        padding: 22px;
+    }
+}
 .alert {
     padding: 12px 16px;
     border-radius: 8px;

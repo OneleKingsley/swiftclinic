@@ -34,6 +34,9 @@ class PatientDashboardController extends Controller
             'date_of_birth' => ['nullable', 'date'],
             'gender' => ['nullable', 'string', 'max:30'],
             'medical_history' => ['nullable', 'string', 'max:3000'],
+            'blood_group' => ['nullable', 'string', 'max:10'],
+            'genotype' => ['nullable', 'string', 'max:10'],
+            'emergency_contact' => ['nullable', 'string', 'max:255'],
         ]);
 
         $patientProfile->update($validated);

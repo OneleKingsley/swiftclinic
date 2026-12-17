@@ -1,147 +1,197 @@
-<x-app-layout>
-    <div class="w-full max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8 space-y-6">
-        <div class="w-full flex flex-wrap items-center justify-between gap-4">
-            <h1 class="text-xl font-semibold text-slate-900">Doctor Dashboard</h1>
-            <a href="{{ route('profile.edit') }}" class="text-sm font-medium text-teal-700 hover:underline">
-                Account Settings
-            </a>
-        </div>
+@extends('layouts.swiftclinic')
 
-        @if (session('success'))
-            <div class="w-full rounded-lg bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-800">
-                {{ session('success') }}
-            </div>
-        @endif
+@section('title', 'Doctor Dashboard')
 
-        @if ($errors->any())
-            <div class="w-full rounded-lg bg-rose-50 border border-rose-200 px-4 py-3 text-sm text-rose-800">
-                <ul class="list-disc list-inside space-y-1">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
+@php
+    $doctor = $doctorProfile ?? null;
+    $user = $user ?? auth()->user();
+    $doctorName = $doctor?->name
+        ?? trim(($doctor?->first_name ?? '') . ' ' . ($doctor?->last_name ?? ''))
+        ?: ($user?->name ?? 'Doctor');
+@endphp
 
-        <div class="w-full bg-white border border-slate-200 rounded-xl p-6 shadow-xs flex flex-wrap items-center justify-between gap-4">
-            <div class="flex items-center gap-4">
-                <img
-                    src="{{ auth()->user()?->passport_photo_url }}"
-                    alt="{{ $doctor->name ?? auth()->user()->name ?? 'Doctor' }} headshot"
-                    class="h-14 w-14 rounded-full object-cover border border-slate-200 bg-slate-100 shrink-0"
-                >
-                <div>
-                    <h2 class="text-base font-semibold text-slate-900">
-                        Welcome, {{ $doctor->name ?? auth()->user()->name ?? 'Doctor' }}
-                    </h2>
-                    <p class="mt-1 text-sm text-slate-500">
-                        Your account approval status determines visibility and clinical access.
-                    </p>
-                </div>
-            </div>
-            <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-medium bg-slate-100 text-slate-800 capitalize">
-                Status: {{ $doctor->approval_status ?? $doctor->status ?? 'Pending' }}
-            </span>
-        </div>
-
-        <x-passport-headshot-card :user="auth()->user()" title="Doctor Passport Headshot" />
-
-        <div class="w-full bg-white border border-slate-200 rounded-xl p-6 shadow-xs">
-            <div class="mb-6">
-                <h2 class="text-base font-semibold text-slate-900">Doctor Profile Details</h2>
-                <p class="mt-1 text-sm text-slate-500">
-                    Keep your specialty, licensing, and consultation information up to date.
-                </p>
-            </div>
-
-            <form
-                method="POST"
-                action="{{ \Illuminate\Support\Facades\Route::has('doctor.profile.update') ? route('doctor.profile.update') : (\Illuminate\Support\Facades\Route::has('doctors.update') && !empty($doctor?->id) ? route('doctors.update', $doctor->id) : '#') }}"
-                class="space-y-5"
-            >
-                @csrf
-                @if (\Illuminate\Support\Facades\Route::has('doctors.update') && !empty($doctor?->id) && ! \Illuminate\Support\Facades\Route::has('doctor.profile.update'))
-                    @method('PUT')
-                @endif
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    <div>
-                        <label for="specialty" class="block text-sm font-medium text-slate-700">
-                            Specialty
-                        </label>
-                        <input
-                            id="specialty"
-                            name="specialty"
-                            type="text"
-                            value="{{ old('specialty', is_object($doctor->specialty ?? null) ? ($doctor->specialty->name ?? '') : ($doctor->specialty ?? '')) }}"
-                            class="mt-1.5 block w-full rounded-lg border-slate-300 shadow-xs focus:border-teal-600 focus:ring-teal-600 text-sm"
-                        >
-                    </div>
+@section('content')
+    <div class="page-header">
+        <div class="container">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+                <div style="display: flex; align-items: center; gap: 14px;">
+                    @if (! empty($user?->passport_photo_url))
+                        <div class="doctor-avatar" style="margin-bottom: 0;">
+                            <img src="{{ $user->passport_photo_url }}" alt="{{ $doctorName }} headshot">
+                        </div>
+                    @endif
 
                     <div>
-                        <label for="license_number" class="block text-sm font-medium text-slate-700">
-                            License Number
-                        </label>
-                        <input
-                            id="license_number"
-                            name="license_number"
-                            type="text"
-                            value="{{ old('license_number', $doctor->licence_number ?? $doctor->license_number ?? '') }}"
-                            class="mt-1.5 block w-full rounded-lg border-slate-300 shadow-xs focus:border-teal-600 focus:ring-teal-600 text-sm"
-                        >
-                    </div>
-
-                    <div>
-                        <label for="consultation_fee" class="block text-sm font-medium text-slate-700">
-                            Consultation Fee
-                        </label>
-                        <input
-                            id="consultation_fee"
-                            name="consultation_fee"
-                            type="text"
-                            value="{{ old('consultation_fee', $doctor->consultation_fee ?? '') }}"
-                            class="mt-1.5 block w-full rounded-lg border-slate-300 shadow-xs focus:border-teal-600 focus:ring-teal-600 text-sm"
-                        >
-                    </div>
-
-                    <div>
-                        <label for="phone_number" class="block text-sm font-medium text-slate-700">
-                            Phone Number
-                        </label>
-                        <input
-                            id="phone_number"
-                            name="phone_number"
-                            type="text"
-                            value="{{ old('phone_number', $doctor->phone_number ?? $doctor->phone ?? '') }}"
-                            class="mt-1.5 block w-full rounded-lg border-slate-300 shadow-xs focus:border-teal-600 focus:ring-teal-600 text-sm"
-                        >
+                        <h1>Welcome, Dr. {{ $doctorName }}</h1>
+                        <p>Manage your professional profile, credentials, and view appointments.</p>
                     </div>
                 </div>
-
-                <div>
-                    <label for="biography" class="block text-sm font-medium text-slate-700">
-                        Biography
-                    </label>
-                    <textarea
-                        id="biography"
-                        name="biography"
-                        rows="5"
-                        class="mt-1.5 block w-full rounded-lg border-slate-300 shadow-xs focus:border-teal-600 focus:ring-teal-600 text-sm"
-                    >{{ old('biography', $doctor->biography ?? $doctor->bio ?? '') }}</textarea>
-                </div>
-
-                <div class="pt-2 flex flex-wrap items-center justify-between gap-4">
-                    <span class="text-xs text-slate-500">
-                        Changes are saved directly to your doctor profile.
-                    </span>
-                    <button
-                        type="submit"
-                        class="inline-flex items-center justify-center rounded-lg bg-slate-900 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:ring-offset-2"
-                    >
-                        Save Doctor Profile
-                    </button>
-                </div>
-            </form>
+            </div>
         </div>
     </div>
-</x-app-layout>
+
+    <section class="section">
+        <div class="container">
+            @if (session('status'))
+                <div class="alert alert-success" style="margin-bottom: 24px;">
+                    {{ session('status') }}
+                </div>
+            @endif
+
+            @if (session('error'))
+                <div class="alert alert-danger" style="margin-bottom: 24px;">
+                    {{ session('error') }}
+                </div>
+            @endif
+
+            @if ($errors->any())
+                <div class="alert alert-danger" style="margin-bottom: 24px;">
+                    <ul style="margin: 0; padding-left: 18px;">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            <!-- Approval Status Card -->
+            <div class="card" style="margin-bottom: 24px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+                    <div style="display: flex; align-items: center; gap: 14px;">
+                        @if (! empty($user?->passport_photo_url))
+                            <div class="doctor-avatar" style="margin-bottom: 0;">
+                                <img src="{{ $user->passport_photo_url }}" alt="{{ $doctorName }} headshot">
+                            </div>
+                        @endif
+                        <div>
+                            <h3 style="margin: 0 0 4px;">Profile Status</h3>
+                            <p style="margin: 0; color: var(--slate-600);">
+                                Your account approval status determines visibility and clinical access.
+                            </p>
+                        </div>
+                    </div>
+                    <span class="badge" style="font-size: 0.85rem; padding: 8px 16px; text-transform: capitalize;">
+                        {{ $doctor->approval_status ?? 'Pending' }}
+                    </span>
+                </div>
+            </div>
+
+            <!-- Profile Form -->
+            <div class="card">
+                <div style="margin-bottom: 24px;">
+                    <span class="badge">Professional Details</span>
+                    <h3 style="margin: 12px 0 4px;">Doctor Profile Details</h3>
+                    <p style="margin: 0; color: var(--slate-600);">
+                        Keep your specialty, licensing, and consultation information up to date.
+                    </p>
+                </div>
+
+                <form method="POST" action="{{ route('doctor.profile.update') }}" enctype="multipart/form-data" style="display: grid; gap: 20px;">
+                    @csrf
+                    @method('PATCH')
+
+                    <div class="grid-2" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+                        <div>
+                            <label for="specialty_id" style="display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; color: var(--slate-700);">Specialty</label>
+                            <select id="specialty_id" name="specialty_id" class="form-control">
+                                <option value="">Select Specialty</option>
+                                @foreach (\App\Models\Specialty::orderBy('name')->get() as $specialty)
+                                    <option value="{{ $specialty->id }}" {{ old('specialty_id', $doctor->specialty_id ?? '') == $specialty->id ? 'selected' : '' }}>
+                                        {{ $specialty->name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            @error('specialty_id')
+                                <p class="text-danger" style="font-size: 0.8rem; margin-top: 4px;">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div>
+                            <label for="license_number" style="display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; color: var(--slate-700);">License Number</label>
+                            <input id="license_number" name="license_number" type="text" class="form-control" value="{{ old('license_number', $doctor->license_number ?? '') }}" maxlength="100">
+                            @error('license_number')
+                                <p class="text-danger" style="font-size: 0.8rem; margin-top: 4px;">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div>
+                            <label for="consultation_fee" style="display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; color: var(--slate-700);">Consultation Fee</label>
+                            <input id="consultation_fee" name="consultation_fee" type="number" step="0.01" min="0" class="form-control" value="{{ old('consultation_fee', $doctor->consultation_fee ?? '') }}">
+                            @error('consultation_fee')
+                                <p class="text-danger" style="font-size: 0.8rem; margin-top: 4px;">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div>
+                            <label for="phone" style="display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; color: var(--slate-700);">Phone Number</label>
+                            <input id="phone" name="phone" type="text" class="form-control" value="{{ old('phone', $doctor->phone ?? '') }}" maxlength="30">
+                            @error('phone')
+                                <p class="text-danger" style="font-size: 0.8rem; margin-top: 4px;">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div>
+                            <label for="qualification" style="display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; color: var(--slate-700);">Qualification</label>
+                            <input id="qualification" name="qualification" type="text" class="form-control" value="{{ old('qualification', $doctor->qualification ?? '') }}" maxlength="255" placeholder="e.g., MBBS, MD, FRCS">
+                            @error('qualification')
+                                <p class="text-danger" style="font-size: 0.8rem; margin-top: 4px;">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div>
+                            <label for="years_of_experience" style="display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; color: var(--slate-700);">Years of Experience</label>
+                            <input id="years_of_experience" name="years_of_experience" type="number" min="0" max="100" class="form-control" value="{{ old('years_of_experience', $doctor->years_of_experience ?? '') }}">
+                            @error('years_of_experience')
+                                <p class="text-danger" style="font-size: 0.8rem; margin-top: 4px;">{{ $message }}</p>
+                            @enderror
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="biography" style="display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; color: var(--slate-700);">Biography</label>
+                        <textarea id="biography" name="biography" rows="5" class="form-control">{{ old('biography', $doctor->biography ?? '') }}</textarea>
+                        @error('biography')
+                            <p class="text-danger" style="font-size: 0.8rem; margin-top: 4px;">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div>
+                        <label for="certificate" style="display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; color: var(--slate-700);">
+                            Medical Certificate / Credentials <span style="font-weight: 400; color: var(--slate-500);">(PDF, JPG, PNG - max 5MB)</span>
+                        </label>
+                        <input id="certificate" name="certificate" type="file" class="form-control" accept=".pdf,.jpg,.jpeg,.png">
+                        @if ($doctor->certificate)
+                            <p style="font-size: 0.8rem; color: var(--slate-500); margin-top: 6px;">
+                                Current: <a href="{{ Storage::url($doctor->certificate) }}" target="_blank" style="color: var(--teal);">View Certificate</a>
+                            </p>
+                        @endif
+                        @error('certificate')
+                            <p class="text-danger" style="font-size: 0.8rem; margin-top: 4px;">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div style="display: flex; gap: 12px; flex-wrap: wrap; padding-top: 12px; border-top: 1px solid var(--slate-100);">
+                        <span style="font-size: 0.85rem; color: var(--slate-500); align-self: center;">
+                            Changes are saved to your doctor profile. Uploading a new certificate replaces the existing one.
+                        </span>
+                        <button type="submit" class="btn btn-primary">Save Doctor Profile</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card" style="margin-top: 24px;">
+                <div style="margin-bottom: 16px;">
+                    <span class="badge">Quick Actions</span>
+                    <h3 style="margin: 12px 0 4px;">Appointments</h3>
+                </div>
+                <div class="doctor-action-grid">
+                    @if (\Illuminate\Support\Facades\Route::has('doctor.appointments.index'))
+                        <a href="{{ route('doctor.appointments.index') }}" class="btn btn-primary">View My Appointments</a>
+                    @endif
+                    <a href="{{ route('profile.edit') }}" class="btn btn-outline">Account Settings</a>
+                </div>
+            </div>
+        </div>
+    </section>
+@endsection

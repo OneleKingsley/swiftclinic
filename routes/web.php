@@ -10,6 +10,7 @@ use App\Http\Controllers\PassportHeadshotController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
+use App\Http\Controllers\AppointmentController;
 
 Route::get('/', function () {
     $featuredSpecialties = (class_exists(Specialty::class) && Schema::hasTable('specialties'))
@@ -35,122 +36,12 @@ Route::get('/contact', function () {
 })->name('contact');
 
 Route::prefix('doctors')->name('doctors.')->group(function () {
-    Route::get('/', function (Request $request) {
-        $specialties = (class_exists(Specialty::class) && Schema::hasTable('specialties'))
-            ? Specialty::orderBy('name')->get()
-            : collect();
-
-        if (class_exists(Doctor::class) && Schema::hasTable('doctors')) {
-            $query = Doctor::query();
-
-            if (method_exists(Doctor::class, 'specialty')) {
-                $query->with('specialty');
-            }
-
-            if ($request->filled('search')) {
-                $search = $request->string('search')->trim();
-                $query->where(function ($q) use ($search) {
-                    $q->where('first_name', 'like', "%{$search}%")
-                        ->orWhere('last_name', 'like', "%{$search}%");
-                });
-            }
-
-            if ($request->filled('specialty_id')) {
-                $query->where('specialty_id', $request->input('specialty_id'));
-            }
-
-            $doctors = $query->orderBy('last_name')->orderBy('first_name')->get();
-        } else {
-            $doctors = collect();
-        }
-
-        return view('doctors.doctors', compact('doctors', 'specialties'));
-    })->name('index');
-
-    Route::get('/create', function () {
-        $specialties = (class_exists(Specialty::class) && Schema::hasTable('specialties'))
-            ? Specialty::orderBy('name')->get()
-            : collect();
-
-        return view('doctors.create', compact('specialties'));
-    })->name('create');
-
-    Route::post('/', function (Request $request) {
-        if (! (class_exists(Doctor::class) && Schema::hasTable('doctors'))) {
-            return redirect()->route('doctors.index')->with('success', 'Doctor record submitted.');
-        }
-
-        $validated = $request->validate([
-            'first_name' => ['required', 'string', 'max:255'],
-            'last_name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255'],
-            'phone' => ['required', 'string', 'max:50'],
-            'specialty_id' => ['required', 'integer'],
-            'licence_number' => ['required', 'string', 'max:100'],
-            'availability' => ['required', 'in:Available,Unavailable'],
-            'consultation_fee' => ['nullable', 'numeric', 'min:0'],
-        ]);
-
-        Doctor::create($validated);
-
-        return redirect()->route('doctors.index')->with('success', 'Doctor added successfully.');
-    })->name('store');
-
-    Route::get('/{doctor}/edit', function ($doctor) {
-        $specialties = (class_exists(Specialty::class) && Schema::hasTable('specialties'))
-            ? Specialty::orderBy('name')->get()
-            : collect();
-
-        $doctorModel = (class_exists(Doctor::class) && Schema::hasTable('doctors'))
-            ? Doctor::findOrFail($doctor)
-            : (object) [
-                'id' => $doctor,
-                'first_name' => '',
-                'last_name' => '',
-                'email' => '',
-                'phone' => '',
-                'specialty_id' => null,
-                'licence_number' => '',
-                'availability' => 'Available',
-                'consultation_fee' => null,
-            ];
-
-        return view('doctors.edit', [
-            'doctor' => $doctorModel,
-            'specialties' => $specialties,
-        ]);
-    })->name('edit');
-
-    Route::put('/{doctor}', function (Request $request, $doctor) {
-        if (! (class_exists(Doctor::class) && Schema::hasTable('doctors'))) {
-            return redirect()->route('doctors.index')->with('success', 'Doctor record updated.');
-        }
-
-        $doctorModel = Doctor::findOrFail($doctor);
-
-        $validated = $request->validate([
-            'first_name' => ['required', 'string', 'max:255'],
-            'last_name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255'],
-            'phone' => ['required', 'string', 'max:50'],
-            'specialty_id' => ['required', 'integer'],
-            'licence_number' => ['required', 'string', 'max:100'],
-            'availability' => ['required', 'in:Available,Unavailable'],
-            'consultation_fee' => ['nullable', 'numeric', 'min:0'],
-        ]);
-
-        $doctorModel->update($validated);
-
-        return redirect()->route('doctors.index')->with('success', 'Doctor updated successfully.');
-    })->name('update');
-
-    Route::delete('/{doctor}', function ($doctor) {
-        if (class_exists(Doctor::class) && Schema::hasTable('doctors')) {
-            Doctor::findOrFail($doctor)->delete();
-        }
-
-        return redirect()->route('doctors.index')->with('success', 'Doctor deleted successfully.');
-    })->name('destroy');
+    Route::get('/', [App\Http\Controllers\DoctorController::class, 'index'])->name('index');
+    Route::get('/create', [App\Http\Controllers\DoctorController::class, 'create'])->name('create');
+    Route::post('/', [App\Http\Controllers\DoctorController::class, 'store'])->name('store');
+    Route::get('/{doctor}/edit', [App\Http\Controllers\DoctorController::class, 'edit'])->name('edit');
+    Route::put('/{doctor}', [App\Http\Controllers\DoctorController::class, 'update'])->name('update');
+    Route::delete('/{doctor}', [App\Http\Controllers\DoctorController::class, 'destroy'])->name('destroy');
 });
 
 Route::get('/dashboard', function (Request $request) {
@@ -188,6 +79,22 @@ Route::middleware('auth')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/passport-headshot', [PassportHeadshotController::class, 'update'])
         ->name('passport.photo.update');
+});
+
+Route::get('/user/profile', [ProfileController::class, 'show'])->name('profile.show');
+
+Route::middleware(['auth', 'verified', 'role:patient', 'patient.profile'])->group(function () {
+    Route::get('/appointments/book', [AppointmentController::class, 'create'])->name('appointments.create');
+    Route::post('/appointments', [AppointmentController::class, 'store'])->name('appointments.store');
+});
+
+Route::middleware(['auth', 'verified', 'role:patient'])->group(function () {
+    Route::get('/appointments', [AppointmentController::class, 'index'])->name('appointments.index');
+    Route::patch('/appointments/{appointment}/cancel', [AppointmentController::class, 'cancel'])->name('appointments.cancel');
+});
+
+Route::middleware(['auth', 'verified', 'role:doctor', 'doctor.approved'])->group(function () {
+    Route::get('/doctor/appointments', [AppointmentController::class, 'doctorIndex'])->name('doctor.appointments.index');
 });
 
 require __DIR__.'/auth.php';
